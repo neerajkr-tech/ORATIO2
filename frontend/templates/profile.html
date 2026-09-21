@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile - ORATIO</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50">
+<div class="max-w-3xl mx-auto px-6 py-12">
+<a href="{% url 'dashboard' %}" class="text-teal-600 font-bold">← Dashboard</a>
+<div class="bg-white rounded-3xl shadow-sm p-4 mt-6 mb-5"><img src="/static/images/oratio-hero.svg" alt="ORATIO learning illustration" class="w-full h-44 object-cover rounded-2xl"></div>
+<div class="bg-white rounded-3xl shadow-xl p-8 mt-6">
+<div class="w-20 h-20 rounded-full bg-teal-600 text-white flex items-center justify-center text-3xl mx-auto">👤</div>
+<h1 class="text-3xl font-extrabold text-center mt-5">{{ user.fullname }}</h1>
+<div class="space-y-4 mt-8">
+<div class="bg-slate-50 rounded-2xl p-5"><span class="text-slate-500">Email</span><p class="font-semibold mt-1">{{ user.email }}</p></div>
+<div class="bg-slate-50 rounded-2xl p-5"><span class="text-slate-500">Learning language</span><p class="font-semibold mt-1">{{ user.language }}</p></div>
+<div class="bg-slate-50 rounded-2xl p-5"><span class="text-slate-500">Quiz score</span><p class="font-semibold mt-1">{{ user.quiz_score }}%</p></div>
+<div class="bg-slate-50 rounded-2xl p-5"><span class="text-slate-500">Best quiz score</span><p class="font-semibold mt-1">{{ user.best_quiz_score }}%</p></div>
+</div>
+<a href="{% url 'logout' %}" class="block text-center mt-8 bg-slate-900 text-white py-4 rounded-2xl font-bold">Log out</a>
+</div>
+</div>
+</body>
+</html>

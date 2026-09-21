@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="{% if language == 'Malayalam' %}ml{% elif language == 'Spanish' %}es{% else %}en{% endif %}">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>{{ language }} Quiz - ORATIO</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+.virtual-keyboard{display:none}.virtual-keyboard.open{display:block}
+.keyboard-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:6px}
+.vk-key{min-width:40px;min-height:40px;padding:8px 10px;border-radius:10px;background:#fff;border:1px solid #cbd5e1;font-weight:700;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.vk-key:hover{background:#eef2ff;border-color:#818cf8}.vk-key:active{transform:translateY(1px)}
+.vk-wide{min-width:90px}.keyboard-label{font-size:.8rem;color:#64748b;text-align:center;margin-bottom:10px}
+.keyboard-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.keyboard-tab{border:1px solid #cbd5e1;background:#fff;color:#475569;padding:8px 14px;border-radius:999px;font-size:.82rem;font-weight:700;cursor:pointer}
+.keyboard-tab.active{background:#4f46e5;color:#fff;border-color:#4f46e5}
+.keyboard-panel{display:none}.keyboard-panel.active{display:block}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<div class="max-w-5xl mx-auto px-6 py-10">
+  <div class="bg-gradient-to-r from-violet-600 to-indigo-600 text-white rounded-3xl p-8 md:p-10 shadow-xl">
+    <div class="grid md:grid-cols-[1fr_220px] gap-8 items-center">
+      <div>
+        <p class="text-violet-200 font-semibold">ORATIO • SMART QUIZ</p>
+        <h1 class="text-4xl md:text-5xl font-extrabold mt-3">{{ language }} Quiz</h1>
+        <p class="mt-4 text-violet-100">Answer in your target language with your normal keyboard or choose any of ORATIO's built-in keyboards.</p>
+        <div class="grid grid-cols-2 gap-4 mt-8 max-w-md">
+          <div class="bg-white/10 rounded-2xl p-4"><p class="text-violet-200 text-sm">Questions</p><p class="text-2xl font-bold mt-1">{{ questions|length }}</p></div>
+          <div class="bg-white/10 rounded-2xl p-4"><p class="text-violet-200 text-sm">Language</p><p class="text-xl font-bold mt-1">{{ language }}</p></div>
+        </div>
+      </div>
+      <img src="/static/images/quiz.svg" alt="ORATIO quiz illustration" class="w-full h-44 object-cover rounded-3xl shadow-lg">
+    </div>
+  </div>
+
+  <div class="bg-white border rounded-3xl p-6 mt-8 shadow-sm">
+    <h2 class="text-lg font-bold">⌨️ Three keyboards on every language quiz</h2>
+    <p class="text-sm text-slate-500 mt-2">The keyboard is independent of the lesson language. For example, a Spanish learner studying Malayalam can select <b>Spanish</b> and type Latin transliteration where supported.</p>
+    <div class="grid md:grid-cols-3 gap-4 mt-5">
+      <div class="rounded-2xl bg-blue-50 p-4"><b class="text-blue-700">English</b><p class="text-sm text-slate-600 mt-1">QWERTY letters and common punctuation.</p></div>
+      <div class="rounded-2xl bg-orange-50 p-4"><b class="text-orange-700">Spanish</b><p class="text-sm text-slate-600 mt-1">ñ, á, é, í, ó, ú, ü, ¿ and ¡ included.</p></div>
+      <div class="rounded-2xl bg-emerald-50 p-4"><b class="text-emerald-700">Malayalam</b><p class="text-sm text-slate-600 mt-1">Malayalam Unicode letters, vowel signs and digits.</p></div>
+    </div>
+  </div>
+
+  <form method="POST" action="{% url 'quiz' %}" class="mt-8">
+    {% csrf_token %}
+    {% for question in questions %}
+    <div class="bg-white rounded-3xl shadow-md border border-slate-100 p-6 md:p-8 mb-6">
+      <div class="flex items-center justify-between"><span class="px-4 py-2 rounded-full bg-violet-100 text-violet-700 text-sm font-bold">Question {{ forloop.counter }}</span><span class="text-sm text-slate-400">{{ forloop.counter }} / {{ questions|length }}</span></div>
+      <h2 class="text-xl md:text-2xl font-bold mt-6 leading-relaxed">{{ question.question }}</h2>
+      <label for="answer_{{ question.id }}" class="block text-sm font-semibold text-slate-600 mt-6 mb-2">Your Answer</label>
+      <div class="flex gap-2">
+        <input type="text" id="answer_{{ question.id }}" name="answer_{{ question.id }}" autocomplete="off" required class="flex-1 px-5 py-4 rounded-2xl border border-slate-300 bg-slate-50 text-slate-800 text-lg outline-none focus:bg-white focus:border-violet-500 focus:ring-4 focus:ring-violet-100" placeholder="{% if language == 'Malayalam' %}മലയാളത്തിൽ ഉത്തരം അല്ലെങ്കിൽ Latin transliteration{% elif language == 'Spanish' %}Escribe tu respuesta en español{% else %}Type your answer here{% endif %}">
+        <button type="button" data-keyboard-for="answer_{{ question.id }}" class="keyboard-toggle px-4 rounded-2xl bg-slate-100 border font-bold text-xl" title="Open built-in keyboards">⌨️</button>
+      </div>
+      <div id="keyboard_answer_{{ question.id }}" class="virtual-keyboard bg-slate-100 rounded-2xl p-4 mt-3">
+        <div class="keyboard-label">Choose your input keyboard</div>
+        <div class="keyboard-tabs">
+          {% for kb in keyboard_sets %}
+          <button type="button" class="keyboard-tab{% if kb.name == language %} active{% endif %}" data-kb-tab="{{ kb.name|slugify }}">{{ kb.name }}</button>
+          {% endfor %}
+        </div>
+        {% for kb in keyboard_sets %}
+        <div class="keyboard-panel{% if kb.name == language %} active{% endif %}" data-kb-panel="{{ kb.name|slugify }}">
+          <div class="keyboard-label">{{ kb.name }} keyboard</div>
+          {% for row in kb.layout %}
+          <div class="keyboard-row">
+            {% for key in row %}<button type="button" class="vk-key" data-key="{{ key }}">{{ key }}</button>{% endfor %}
+          </div>
+          {% endfor %}
+          <div class="keyboard-row">
+            <button type="button" class="vk-key vk-wide" data-key=" ">Space</button>
+            <button type="button" class="vk-key vk-wide" data-action="backspace">⌫ Backspace</button>
+            <button type="button" class="vk-key vk-wide" data-action="clear">Clear</button>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <p class="text-sm text-slate-400 mt-3">💡 Switch keyboards whenever you need. Your selected keyboard only controls what ORATIO inserts into this answer box.</p>
+    </div>
+    {% endfor %}
+    <div class="bg-white rounded-3xl shadow-md border p-6 md:p-8 text-center"><h2 class="text-2xl font-bold">Ready to submit?</h2><p class="text-slate-500 mt-2">Check your answers before submitting.</p><button type="submit" class="min-w-[260px] mt-6 px-8 py-4 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-lg shadow-lg">Submit Quiz</button></div>
+  </form>
+  <div class="flex flex-wrap justify-center gap-4 mt-8"><a href="{% url 'lessons_language' language=language %}" class="px-6 py-3 rounded-xl bg-white border font-semibold">← Lessons</a><a href="{% url 'language_dashboard' language=language %}" class="px-6 py-3 rounded-xl bg-white border font-semibold">Language Dashboard</a></div>
+</div>
+<script>
+(function(){
+  document.querySelectorAll('.keyboard-toggle').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var box=document.getElementById('keyboard_'+btn.dataset.keyboardFor);
+      document.querySelectorAll('.virtual-keyboard.open').forEach(function(other){if(other!==box)other.classList.remove('open')});
+      box.classList.toggle('open');
+      if(box.classList.contains('open'))document.getElementById(btn.dataset.keyboardFor).focus();
+    });
+  });
+  document.querySelectorAll('.virtual-keyboard').forEach(function(kb){
+    kb.querySelectorAll('.keyboard-tab').forEach(function(tab){
+      tab.addEventListener('click',function(){
+        var target=tab.dataset.kbTab;
+        kb.querySelectorAll('.keyboard-tab').forEach(function(t){t.classList.toggle('active',t===tab)});
+        kb.querySelectorAll('.keyboard-panel').forEach(function(panel){panel.classList.toggle('active',panel.dataset.kbPanel===target)});
+      });
+    });
+    kb.addEventListener('click',function(e){
+      var key=e.target.closest('.vk-key');if(!key)return;
+      var id=kb.id.replace('keyboard_',''),input=document.getElementById(id);input.focus();
+      if(key.dataset.action==='backspace'){
+        var start=input.selectionStart,end=input.selectionEnd;if(start===end&&start>0)start-=1;
+        input.value=input.value.slice(0,start)+input.value.slice(end);input.selectionStart=input.selectionEnd=start;
+      }else if(key.dataset.action==='clear'){input.value='';input.selectionStart=input.selectionEnd=0;
+      }else{
+        var start=input.selectionStart,end=input.selectionEnd,value=input.value,insert=key.dataset.key||'';
+        input.value=value.slice(0,start)+insert+value.slice(end);input.selectionStart=input.selectionEnd=start+insert.length;
+      }
+      input.dispatchEvent(new Event('input',{bubbles:true}));
+    });
+  });
+})();
+</script>
+</body></html>

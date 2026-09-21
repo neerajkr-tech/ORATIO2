@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>{{ language }} Lessons | ORATIO</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+
+<body class="bg-slate-50 min-h-screen">
+
+
+<div class="max-w-6xl mx-auto px-6 py-10">
+
+
+    <!-- HEADER -->
+
+    <div class="flex items-center justify-between mb-8">
+
+        <a
+            href="{% url 'language_dashboard' language=language %}"
+            class="text-slate-600 hover:text-violet-600 font-semibold"
+        >
+            ← Dashboard
+        </a>
+
+        <div class="text-2xl font-extrabold text-violet-600">
+            ORATIO
+        </div>
+
+    </div>
+
+
+    <!-- HERO -->
+
+    <div class="
+        bg-gradient-to-r
+        from-violet-600
+        to-indigo-600
+        text-white
+        rounded-3xl
+        p-8
+        md:p-10
+        shadow-xl
+    ">
+
+        <p class="text-violet-200 font-semibold">
+            ORATIO • LEARNING
+        </p>
+
+        <h1 class="
+            text-4xl
+            md:text-5xl
+            font-extrabold
+            mt-3
+        ">
+            {{ language }} Lessons
+        </h1>
+
+        <p class="
+            mt-4
+            text-violet-100
+            max-w-2xl
+        ">
+            Read the lessons, learn new words and concepts,
+            and test your knowledge with the quiz.
+        </p>
+
+    </div>
+
+
+    <div class="mt-6 bg-white rounded-3xl border border-slate-100 shadow-sm p-4 flex flex-col md:flex-row items-center gap-5">
+        <img src="/static/images/quiz.svg" alt="Learning and quiz illustration" class="w-full md:w-56 h-32 object-cover rounded-2xl">
+        <div><p class="font-bold text-slate-800">Learn, practise, then check your progress.</p><p class="text-sm text-slate-500 mt-1">Vocabulary stays inside each lesson so you can learn in context.</p></div>
+    </div>
+
+
+    <!-- LESSONS -->
+
+    <div class="
+        grid
+        md:grid-cols-2
+        lg:grid-cols-3
+        gap-6
+        mt-8
+    ">
+
+
+        {% if lessons %}
+
+            {% for lesson in lessons %}
+
+            <div class="
+                bg-white
+                rounded-3xl
+                shadow-md
+                border
+                border-slate-100
+                p-6
+                hover:shadow-xl
+                transition
+            ">
+
+                <!-- NUMBER -->
+
+                <div class="
+                    w-12
+                    h-12
+                    rounded-2xl
+                    bg-violet-100
+                    text-violet-700
+                    flex
+                    items-center
+                    justify-center
+                    font-extrabold
+                    text-lg
+                ">
+
+                    {{ forloop.counter }}
+
+                </div>
+
+
+                <!-- TITLE -->
+
+                <h2 class="
+                    text-xl
+                    font-bold
+                    text-slate-800
+                    mt-5
+                ">
+
+                    {{ lesson.title }}
+
+                </h2>
+
+
+                <!-- DESCRIPTION -->
+
+                {% if lesson.description %}
+
+                <p class="
+                    text-slate-500
+                    mt-3
+                    line-clamp-3
+                ">
+
+                    {{ lesson.description }}
+
+                </p>
+
+                {% endif %}
+
+
+                <!-- VOCABULARY INSIDE LESSON -->
+
+                {% if lesson.vocabulary %}
+
+                <div class="
+                    mt-4
+                    bg-violet-50
+                    rounded-2xl
+                    p-4
+                ">
+
+                    <p class="
+                        text-sm
+                        font-bold
+                        text-violet-700
+                    ">
+
+                        📚 Vocabulary
+
+                    </p>
+
+                    <p class="
+                        text-sm
+                        text-slate-600
+                        mt-1
+                    ">
+
+                        {% for word in lesson.vocabulary %}{{ word.word }}{% if not forloop.last %}, {% endif %}{% endfor %}
+
+                    </p>
+
+                </div>
+
+                {% endif %}
+
+
+                <!-- BUTTON -->
+
+                <a
+                    href="{% url 'lesson_detail' lesson_id=lesson.id %}"
+                    class="
+                        block
+                        text-center
+                        mt-6
+                        bg-violet-600
+                        hover:bg-violet-700
+                        text-white
+                        py-3
+                        rounded-xl
+                        font-bold
+                    "
+                >
+
+                    Read Lesson →
+
+                </a>
+
+            </div>
+
+            {% endfor %}
+
+
+        {% else %}
+
+            <!-- NO LESSONS -->
+
+            <div class="
+                md:col-span-2
+                lg:col-span-3
+                bg-white
+                rounded-3xl
+                shadow
+                p-10
+                text-center
+            ">
+
+                <div class="text-5xl">
+                    📚
+                </div>
+
+                <h2 class="
+                    text-2xl
+                    font-bold
+                    mt-4
+                    text-slate-800
+                ">
+
+                    No lessons available
+
+                </h2>
+
+                <p class="
+                    text-slate-500
+                    mt-2
+                ">
+
+                    Lessons for {{ language }} have not been
+                    added yet.
+
+                </p>
+
+            </div>
+
+        {% endif %}
+
+
+    </div>
+
+
+    <!-- QUIZ BUTTON -->
+
+    <div class="
+        bg-white
+        rounded-3xl
+        shadow
+        p-8
+        mt-10
+        text-center
+    ">
+
+        <h2 class="
+            text-2xl
+            font-bold
+            text-slate-800
+        ">
+
+            Ready to test yourself?
+
+        </h2>
+
+        <p class="
+            text-slate-500
+            mt-2
+        ">
+
+            Complete the lessons and take the quiz.
+
+        </p>
+
+        <a
+            href="{% url 'quiz' %}"
+            class="
+                inline-block
+                mt-5
+                bg-indigo-600
+                hover:bg-indigo-700
+                text-white
+                px-8
+                py-4
+                rounded-2xl
+                font-bold
+            "
+        >
+
+            Take {{ language }} Quiz →
+
+        </a>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <div class="
+        text-center
+        text-slate-400
+        text-sm
+        mt-10
+    ">
+
+        ORATIO • Learn • Practice • Improve
+
+    </div>
+
+
+</div>
+
+</body>
+
+</html>

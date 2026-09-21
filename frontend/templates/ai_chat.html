@@ -1,0 +1,88 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="{{ language_code }}">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AI Tutor - ORATIO</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  .key{min-width:42px;height:42px;border-radius:12px;background:#f8fafc;border:1px solid #dbe4ee;font-weight:700;color:#243b53;transition:.15s}
+  .key:hover{background:#e0f2fe;transform:translateY(-1px)}
+  .key-wide{min-width:82px}
+  .kb-tab.active{background:#0f9f95;color:white;border-color:#0f9f95}
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<div class="max-w-5xl mx-auto px-6 py-10">
+<a href="{% url 'dashboard' %}" class="text-teal-600 font-bold">← Dashboard</a>
+<div class="bg-slate-900 text-white rounded-3xl p-8 md:p-10 shadow-xl mt-5">
+  <p class="text-teal-400 font-semibold">ORATIO AI • {{ language }}</p>
+  <h1 class="text-4xl font-extrabold mt-3">AI Language Tutor</h1>
+  <p class="text-slate-400 mt-4">Ask questions, practise {{ language }}, or get your sentences corrected.</p>
+</div>
+<div class="bg-white rounded-3xl shadow p-5 mt-6 flex items-center gap-5 border border-violet-100">
+<img src="{% static 'images/ai-tutor.svg' %}" alt="AI tutor illustration" class="w-32 h-24 object-cover rounded-2xl">
+<div><p class="font-bold">Your personal language partner</p><p class="text-sm text-slate-500 mt-1">Type with any ORATIO keyboard and continue your conversation.</p></div>
+</div>
+
+<form method="POST" action="{% url 'ai_chat' %}" class="bg-white rounded-3xl shadow p-8 mt-8">
+{% csrf_token %}
+<label class="block font-bold mb-3">Your message</label>
+<textarea id="aiMessage" name="message" rows="5" placeholder="Ask your AI tutor something..." class="w-full border border-slate-200 rounded-2xl p-5 outline-none focus:ring-2 focus:ring-teal-500" required>{{ user_message }}</textarea>
+
+<div class="mt-5 border border-slate-200 rounded-2xl overflow-hidden">
+  <div class="px-4 py-3 bg-slate-50 border-b flex flex-wrap items-center justify-between gap-3">
+    <div><p class="font-bold">Virtual keyboard</p><p class="text-xs text-slate-500">Keyboard language is independent of the lesson language.</p></div>
+    <div class="flex gap-2">
+      <button type="button" class="kb-tab active px-4 py-2 rounded-xl border font-semibold text-sm" data-kb="English">English</button>
+      <button type="button" class="kb-tab px-4 py-2 rounded-xl border font-semibold text-sm" data-kb="Spanish">Español</button>
+      <button type="button" class="kb-tab px-4 py-2 rounded-xl border font-semibold text-sm" data-kb="Malayalam">മലയാളം</button>
+    </div>
+  </div>
+  <div id="keyboard" class="p-4 space-y-2 bg-white"></div>
+  <div class="px-4 pb-4 flex flex-wrap gap-2">
+    <button type="button" class="key key-wide" data-action="space">Space</button>
+    <button type="button" class="key key-wide" data-action="backspace">⌫ Backspace</button>
+    <button type="button" class="key key-wide" data-action="clear">Clear</button>
+  </div>
+</div>
+
+<div class="flex flex-wrap gap-3 mt-5">
+<button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white px-8 py-4 rounded-xl font-bold">🤖 Ask AI</button>
+</div>
+</form>
+
+<form method="POST" action="{% url 'ai_correct' %}" class="bg-white rounded-3xl shadow p-8 mt-6">
+{% csrf_token %}<label class="block font-bold mb-3">Quick correction</label>
+<textarea name="text" rows="3" placeholder="Type a sentence you want corrected..." class="w-full border border-slate-200 rounded-2xl p-5 outline-none focus:ring-2 focus:ring-violet-500"></textarea>
+<button class="mt-4 bg-violet-600 hover:bg-violet-700 text-white px-7 py-3 rounded-xl font-bold">✏️ Correct Sentence</button>
+</form>
+
+{% if answer %}
+<div class="bg-white rounded-3xl shadow p-8 mt-8">
+<h2 class="text-2xl font-bold">🤖 AI Response</h2>
+<div class="mt-5 whitespace-pre-line leading-8 text-slate-700">{{ answer }}</div>
+</div>
+{% endif %}
+<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-5 mt-8 text-sm text-emerald-900"><b>AI setup:</b> Add your OpenAI API key to the project's <code>.env</code> file and restart Django for live AI responses.</div>
+</div>
+<script>
+(function(){
+  const layouts={
+    English:[...'qwertyuiop'].map(x=>[...x]),
+    Spanish:[...'qwertyuiop'].map(x=>[...x]),
+    Malayalam:[['൧','൨','൩','൪','൫','൬','൭','൮','൯'],['അ','ആ','ഇ','ഈ','ഉ','ഊ','ഋ','എ','ഏ','ഐ','ഒ','ഓ','ഔ'],['ക','ഖ','ഗ','ഘ','ങ','ച','ഛ','ജ','ഝ','ഞ'],['ട','ഠ','ഡ','ഢ','ണ','ത','ഥ','ദ','ധ','ന'],['പ','ഫ','ബ','ഭ','മ','യ','ര','ല','വ','ശ','ഷ','സ','ഹ'],['ള','ഴ','റ'],['ാ','ി','ീ','ു','ൂ','ൃ','െ','േ','ൈ','ൊ','ോ','ൌ','ം','ഃ','്']]
+  };
+  layouts.English=[['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l'],['z','x','c','v','b','n','m']];
+  layouts.Spanish=[['q','w','e','r','t','y','u','i','o','p'],['a','s','d','f','g','h','j','k','l','ñ'],['z','x','c','v','b','n','m'],['á','é','í','ó','ú','ü','¿','¡']];
+  const area=document.getElementById('aiMessage'), kb=document.getElementById('keyboard'); let current='English';
+  function render(){kb.innerHTML=''; layouts[current].forEach(row=>{const r=document.createElement('div');r.className='flex flex-wrap justify-center gap-2';row.forEach(ch=>{const b=document.createElement('button');b.type='button';b.className='key';b.textContent=ch;b.addEventListener('click',()=>insert(ch));r.appendChild(b)});kb.appendChild(r)});}
+  function insert(text){const start=area.selectionStart,end=area.selectionEnd;area.setRangeText(text,start,end,'end');area.focus();}
+  document.querySelectorAll('[data-kb]').forEach(tab=>tab.addEventListener('click',()=>{current=tab.dataset.kb;document.querySelectorAll('[data-kb]').forEach(x=>x.classList.toggle('active',x===tab));render()}));
+  document.querySelector('[data-action="space"]').addEventListener('click',()=>insert(' '));
+  document.querySelector('[data-action="backspace"]').addEventListener('click',()=>{const s=area.selectionStart,e=area.selectionEnd;if(s!==e)insert('');else if(s>0){area.setRangeText('',s-1,e,'end');area.focus();}});
+  document.querySelector('[data-action="clear"]').addEventListener('click',()=>{area.value='';area.focus();});
+  render();
+})();
+</script>
+</body></html>

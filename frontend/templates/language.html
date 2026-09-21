@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Choose Language - Oratio</title>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Font Awesome -->
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    >
+
+    <!-- Google Font -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+
+        /* =====================================================
+           LANGUAGE PAGE
+        ===================================================== */
+
+        .language-area {
+
+            position: relative;
+
+            min-height: calc(100vh - 90px);
+
+            overflow: hidden;
+
+            background:
+                linear-gradient(
+                    135deg,
+                    #ecfeff 0%,
+                    #ffffff 50%,
+                    #ecfdf5 100%
+                );
+        }
+
+
+        /* =====================================================
+           BACKGROUND FLAGS
+        ===================================================== */
+
+        .background-flag {
+
+            position: absolute;
+
+            width: 260px;
+            height: 170px;
+
+            z-index: 1;
+
+            opacity: 0.12;
+
+            pointer-events: none;
+
+            animation:
+                flagWave
+                8s
+                ease-in-out
+                infinite;
+        }
+
+
+        .background-flag img {
+
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+
+            border-radius: 18px;
+
+            box-shadow:
+                0 20px 50px
+                rgba(0, 0, 0, 0.08);
+        }
+
+
+        /* =====================================================
+           BACKGROUND FLAG POSITIONS
+        ===================================================== */
+
+        .flag-1 {
+
+            top: 40px;
+            left: -80px;
+
+            transform: rotate(-12deg);
+
+            animation-delay: 0s;
+        }
+
+
+        .flag-2 {
+
+            top: 160px;
+            left: 24%;
+
+            width: 190px;
+            height: 125px;
+
+            transform: rotate(8deg);
+
+            animation-delay: 2s;
+        }
+
+
+        .flag-3 {
+
+            top: 30px;
+            right: -70px;
+
+            transform: rotate(12deg);
+
+            animation-delay: 4s;
+        }
+
+
+        .flag-4 {
+
+            top: 52%;
+            left: -100px;
+
+            width: 210px;
+            height: 135px;
+
+            transform: rotate(9deg);
+
+            animation-delay: 1s;
+        }
+
+
+        .flag-5 {
+
+            top: 55%;
+            right: -80px;
+
+            width: 290px;
+            height: 185px;
+
+            transform: rotate(-10deg);
+
+            animation-delay: 3s;
+        }
+
+
+        .flag-6 {
+
+            bottom: -60px;
+            left: 18%;
+
+            width: 300px;
+            height: 195px;
+
+            transform: rotate(-8deg);
+
+            animation-delay: 5s;
+        }
+
+
+        .flag-7 {
+
+            bottom: -30px;
+            right: 18%;
+
+            width: 220px;
+            height: 140px;
+
+            transform: rotate(10deg);
+
+            animation-delay: 2.5s;
+        }
+
+
+        .flag-8 {
+
+            bottom: 25%;
+            left: 45%;
+
+            width: 170px;
+            height: 110px;
+
+            transform: rotate(-6deg);
+
+            animation-delay: 4.5s;
+        }
+
+
+        /* =====================================================
+           FLAG ANIMATION
+        ===================================================== */
+
+        @keyframes flagWave {
+
+            0% {
+
+                margin-top: 0;
+
+                transform:
+                    translateX(0)
+                    rotate(-8deg)
+                    skewX(0deg);
+            }
+
+            25% {
+
+                margin-top: -15px;
+
+                transform:
+                    translateX(12px)
+                    rotate(-3deg)
+                    skewX(3deg);
+            }
+
+            50% {
+
+                margin-top: 5px;
+
+                transform:
+                    translateX(-10px)
+                    rotate(6deg)
+                    skewX(-3deg);
+            }
+
+            75% {
+
+                margin-top: -12px;
+
+                transform:
+                    translateX(8px)
+                    rotate(-4deg)
+                    skewX(2deg);
+            }
+
+            100% {
+
+                margin-top: 0;
+
+                transform:
+                    translateX(0)
+                    rotate(-8deg)
+                    skewX(0deg);
+            }
+        }
+
+
+        /* =====================================================
+           MAIN CONTENT
+        ===================================================== */
+
+        .page-content {
+
+            position: relative;
+
+            z-index: 10;
+        }
+
+
+        /* =====================================================
+           LANGUAGE CARDS
+        ===================================================== */
+
+        .language-card {
+
+            position: relative;
+
+            overflow: hidden;
+
+            background:
+                rgba(255, 255, 255, 0.94);
+
+            backdrop-filter: blur(12px);
+
+            border:
+                1px solid
+                rgba(255, 255, 255, 0.8);
+
+            transition:
+                transform 0.3s ease,
+                box-shadow 0.3s ease;
+        }
+
+
+        .language-card:hover {
+
+            transform:
+                translateY(-10px);
+
+            box-shadow:
+                0 25px 60px
+                rgba(15, 23, 42, 0.16);
+        }
+
+
+        /* =====================================================
+           CARD FLAGS
+        ===================================================== */
+
+        .card-flag {
+
+            width: 180px;
+            height: 110px;
+
+            margin: 0 auto;
+
+            overflow: hidden;
+
+            border-radius: 18px;
+
+            box-shadow:
+                0 12px 30px
+                rgba(0, 0, 0, 0.15);
+
+            transition:
+                transform 0.4s ease;
+        }
+
+
+        .card-flag img {
+
+            width: 100%;
+            height: 100%;
+
+            object-fit: cover;
+        }
+
+
+        .language-card:hover .card-flag {
+
+            transform:
+                scale(1.06)
+                rotate(-2deg);
+        }
+
+
+        /* =====================================================
+           MOBILE
+        ===================================================== */
+
+        @media (max-width: 768px) {
+
+            .background-flag {
+
+                width: 170px;
+                height: 110px;
+
+                opacity: 0.08;
+            }
+
+            .flag-2,
+            .flag-8 {
+
+                display: none;
+            }
+
+            .card-flag {
+
+                width: 150px;
+                height: 95px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body class="bg-slate-50 text-slate-800">
+
+
+<!-- =====================================================
+     NAVBAR
+===================================================== -->
+
+<nav class="bg-white shadow-md relative z-50">
+
+    <div
+        class="max-w-7xl mx-auto
+               px-6 py-5
+               flex items-center
+               justify-between"
+    >
+
+        <!-- ORATIO LOGO -->
+
+        <a href="{% url 'dashboard' %}">
+
+            <h1
+                class="text-3xl
+                       font-extrabold
+                       text-teal-600"
+            >
+                ORATIO
+            </h1>
+
+            <p class="text-xs text-slate-500">
+                The Learning Partner
+            </p>
+
+        </a>
+
+
+        <!-- DASHBOARD -->
+
+        <a
+            href="{% url 'dashboard' %}"
+            class="text-slate-600
+                   hover:text-teal-600
+                   transition
+                   font-medium"
+        >
+
+            <i class="fas fa-arrow-left mr-2"></i>
+
+            Dashboard
+
+        </a>
+
+    </div>
+
+</nav>
+
+
+
+<!-- =====================================================
+     LANGUAGE AREA
+===================================================== -->
+
+<main class="language-area">
+
+
+    <!-- =================================================
+         BACKGROUND FLAGS
+    ================================================== -->
+
+
+    <!-- ENGLISH FLAG 1 -->
+
+    <div class="background-flag flag-1">
+
+        <img
+            src="/static/images/english.svg"
+            alt=""
+        >
+
+    </div>
+
+
+    <!-- INDIA FLAG 1 -->
+
+    <div class="background-flag flag-2">
+
+        <img
+            src="/static/images/malayalam.svg"
+            alt=""
+        >
+
+    </div>
+
+
+    <!-- SPANISH FLAG 1 -->
+
+    <div class="background-flag flag-3">
+
+        <img
+            src="/static/images/spanish.svg"
+            alt=""
+        >
+
+    </div>
+
+
+    <!-- ENGLISH FLAG 2 -->
+
+    <div class="background-flag flag-4">
+
+        <img
+            src="/static/images/english.svg"
+            alt=""
+        >
+
+    </div>
+
+
+    <!-- SPANISH FLAG 2 -->
+
+    <div class="background-flag flag-5">
+
+        <img
+            src="/static/images/spanish.svg"
+            alt=""
+        >
+
+    </div>
+
+
+    <!-- INDIA FLAG 2 -->
+
+    <div class="background-flag flag-6">
+
+        <img
+            src="/static/images/malayalam.svg"
+            alt=""
+        >
+
+    </div>
+
+
+    <!-- ENGLISH FLAG 3 -->
+
+    <div class="background-flag flag-7">
+
+        <img
+            src="/static/images/english.svg"
+            alt=""
+        >
+
+    </div>
+
+
+    <!-- INDIA FLAG 3 -->
+
+    <div class="background-flag flag-8">
+
+        <img
+            src="/static/images/malayalam.svg"
+            alt=""
+        >
+
+    </div>
+
+
+
+    <!-- =================================================
+         MAIN CONTENT
+    ================================================== -->
+
+    <div
+        class="page-content
+               max-w-6xl
+               mx-auto
+               px-6
+               py-16"
+    >
+
+
+        <!-- =================================================
+             HEADER
+        ================================================== -->
+
+        <div class="text-center">
+
+
+            <!-- ICON -->
+
+            <div
+                class="mx-auto
+                       w-20 h-20
+                       bg-white
+                       shadow-xl
+                       rounded-3xl
+                       flex items-center
+                       justify-center"
+            >
+
+                <i
+                    class="fas fa-language
+                           text-4xl
+                           text-teal-600"
+                ></i>
+
+            </div>
+
+
+            <!-- TITLE -->
+
+            <h1
+                class="text-4xl
+                       md:text-5xl
+                       font-extrabold
+                       mt-7"
+            >
+
+                Choose Your Language
+
+            </h1>
+
+
+            <!-- DESCRIPTION -->
+
+            <p
+                class="text-slate-500
+                       text-lg
+                       mt-4
+                       max-w-2xl
+                       mx-auto"
+            >
+
+                Select a language and begin your
+                personalized learning journey with ORATIO.
+
+            </p>
+
+        </div>
+
+
+
+        <!-- =================================================
+             LANGUAGE CARDS
+        ================================================== -->
+
+        <div
+            class="grid
+                   md:grid-cols-3
+                   gap-8
+                   mt-16"
+        >
+
+
+            <!-- =================================================
+                 ENGLISH
+            ================================================== -->
+
+            <div
+                class="language-card
+                       rounded-3xl
+                       shadow-xl
+                       p-8
+                       text-center
+                       border-t-4
+                       border-blue-500"
+            >
+
+
+                <!-- REAL FLAG -->
+
+                <div class="card-flag">
+
+                    <img
+                        src="/static/images/english.svg"
+                        alt="United Kingdom Flag"
+                    >
+
+                </div>
+
+
+                <!-- TITLE -->
+
+                <h2
+                    class="text-3xl
+                           font-bold
+                           mt-6"
+                >
+
+                    English
+
+                </h2>
+
+
+                <!-- DESCRIPTION -->
+
+                <p
+                    class="text-slate-500
+                           mt-4
+                           leading-7"
+                >
+
+                    Improve your English through
+                    smart lessons, vocabulary,
+                    AI conversations and voice practice.
+
+                </p>
+
+
+                <!-- BUTTON -->
+
+                <a
+                    href="{% url 'select_language' language='English' %}"
+                    class="inline-flex
+                           items-center
+                           gap-2
+                           mt-8
+                           bg-blue-600
+                           text-white
+                           px-8 py-3
+                           rounded-xl
+                           font-semibold
+                           hover:bg-blue-700
+                           transition
+                           shadow-lg"
+                >
+
+                    Start English
+
+                    <i class="fas fa-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 MALAYALAM
+            ================================================== -->
+
+            <div
+                class="language-card
+                       rounded-3xl
+                       shadow-xl
+                       p-8
+                       text-center
+                       border-t-4
+                       border-orange-500"
+            >
+
+
+                <!-- REAL INDIAN FLAG -->
+
+                <div class="card-flag">
+
+                    <img
+                        src="/static/images/malayalam.svg"
+                        alt="Indian Flag"
+                    >
+
+                </div>
+
+
+                <!-- TITLE -->
+
+                <h2
+                    class="text-3xl
+                           font-bold
+                           mt-6"
+                >
+
+                    Malayalam
+
+                </h2>
+
+
+                <!-- DESCRIPTION -->
+
+                <p
+                    class="text-slate-500
+                           mt-4
+                           leading-7"
+                >
+
+                    Learn Malayalam through
+                    personalized lessons,
+                    vocabulary and AI-powered practice.
+
+                </p>
+
+
+                <!-- BUTTON -->
+
+                <a
+                    href="{% url 'select_language' language='Malayalam' %}"
+                    class="inline-flex
+                           items-center
+                           gap-2
+                           mt-8
+                           bg-orange-500
+                           text-white
+                           px-8 py-3
+                           rounded-xl
+                           font-semibold
+                           hover:bg-orange-600
+                           transition
+                           shadow-lg"
+                >
+
+                    Start Malayalam
+
+                    <i class="fas fa-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 SPANISH
+            ================================================== -->
+
+            <div
+                class="language-card
+                       rounded-3xl
+                       shadow-xl
+                       p-8
+                       text-center
+                       border-t-4
+                       border-red-500"
+            >
+
+
+                <!-- REAL FLAG -->
+
+                <div class="card-flag">
+
+                    <img
+                        src="/static/images/spanish.svg"
+                        alt="Spanish Flag"
+                    >
+
+                </div>
+
+
+                <!-- TITLE -->
+
+                <h2
+                    class="text-3xl
+                           font-bold
+                           mt-6"
+                >
+
+                    Spanish
+
+                </h2>
+
+
+                <!-- DESCRIPTION -->
+
+                <p
+                    class="text-slate-500
+                           mt-4
+                           leading-7"
+                >
+
+                    Build Spanish skills through
+                    smart lessons, vocabulary,
+                    AI conversations and voice practice.
+
+                </p>
+
+
+                <!-- BUTTON -->
+
+                <a
+                    href="{% url 'select_language' language='Spanish' %}"
+                    class="inline-flex
+                           items-center
+                           gap-2
+                           mt-8
+                           bg-red-600
+                           text-white
+                           px-8 py-3
+                           rounded-xl
+                           font-semibold
+                           hover:bg-red-700
+                           transition
+                           shadow-lg"
+                >
+
+                    Start Spanish
+
+                    <i class="fas fa-arrow-right"></i>
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             AI MESSAGE
+        ================================================== -->
+
+        <div
+            class="mt-16
+                   bg-slate-900/95
+                   text-white
+                   rounded-3xl
+                   p-8
+                   md:p-10
+                   text-center
+                   shadow-2xl"
+        >
+
+            <div class="text-4xl">
+                🤖
+            </div>
+
+
+            <h2
+                class="text-2xl
+                       md:text-3xl
+                       font-bold
+                       mt-4"
+            >
+
+                Your Language. Your Journey.
+
+            </h2>
+
+
+            <p
+                class="text-slate-400
+                       mt-3
+                       max-w-2xl
+                       mx-auto
+                       leading-7"
+            >
+
+                Choose your language and ORATIO will
+                personalize your learning experience
+                with lessons, vocabulary, AI conversations,
+                voice practice, quizzes and progress tracking.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+
+<!-- =====================================================
+     FOOTER
+===================================================== -->
+
+<footer
+    class="bg-white
+           border-t
+           py-6"
+>
+
+    <div class="text-center">
+
+        <p class="text-slate-500 text-sm">
+
+            © 2026 ORATIO — AI Powered Language Learning Platform
+
+        </p>
+
+    </div>
+
+</footer>
+
+
+</body>
+
+</html>

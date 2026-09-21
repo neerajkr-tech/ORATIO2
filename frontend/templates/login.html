@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Login - Oratio</title>
+
+
+    <!-- Tailwind CSS -->
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+
+    <!-- Font Awesome -->
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
+    >
+
+
+    <!-- Google Font -->
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet"
+    >
+
+
+    <style>
+
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+
+        /* ================= TRANSLATOR ================= */
+
+        .translator-menu {
+            display: none;
+        }
+
+        .translator-menu.show {
+            display: block;
+        }
+
+        .translate-option {
+
+            width: 100%;
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 12px;
+
+            padding: 12px 18px;
+
+            text-align: left;
+
+            font-size: 14px;
+
+            font-weight: 500;
+
+            color: #334155;
+
+            transition: 0.2s;
+
+        }
+
+        .translate-option:hover {
+
+            background: #f0fdfa;
+
+            color: #0f766e;
+
+        }
+
+
+        /* Hide Google translation bar */
+
+        .goog-te-banner-frame.skiptranslate {
+
+            display: none !important;
+
+        }
+
+        body {
+
+            top: 0 !important;
+
+        }
+
+    </style>
+
+</head>
+
+
+<body class="bg-slate-50 text-slate-800">
+
+
+<!-- =====================================================
+     NAVBAR
+===================================================== -->
+
+<nav class="bg-white shadow-md sticky top-0 z-50">
+
+    <div
+        class="max-w-7xl
+               mx-auto
+               px-6
+               py-4
+               flex
+               items-center
+               justify-between"
+    >
+
+
+        <!-- LOGO -->
+
+        <div>
+
+            <a
+                href="{% url 'home' %}"
+                class="text-3xl
+                       font-extrabold
+                       text-teal-600"
+            >
+
+                ORATIO
+
+            </a>
+
+
+            <p class="text-xs text-slate-500">
+
+                The Learning Partner
+
+            </p>
+
+        </div>
+
+
+
+        <!-- MENU -->
+
+        <ul
+            class="hidden
+                   md:flex
+                   items-center
+                   gap-8
+                   text-slate-700
+                   font-medium"
+        >
+
+            <li>
+
+                <a
+                    href="{% url 'home' %}"
+                    class="hover:text-teal-600 transition"
+                >
+
+                    Home
+
+                </a>
+
+            </li>
+
+
+            <li>
+
+                <a
+                    href="{% url 'home' %}#features"
+                    class="hover:text-teal-600 transition"
+                >
+
+                    Features
+
+                </a>
+
+            </li>
+
+
+            <li>
+
+                <a
+                    href="{% url 'home' %}#languages"
+                    class="hover:text-teal-600 transition"
+                >
+
+                    Languages
+
+                </a>
+
+            </li>
+
+
+            <li>
+
+                <a
+                    href="{% url 'home' %}#about"
+                    class="hover:text-teal-600 transition"
+                >
+
+                    About
+
+                </a>
+
+            </li>
+
+        </ul>
+
+
+
+        <!-- RIGHT SIDE -->
+
+        <div class="flex items-center gap-3">
+
+
+            <!-- ================= TRANSLATOR ================= -->
+
+            <div
+                class="relative"
+                id="translatorContainer"
+            >
+
+                <button
+                    type="button"
+                    class="flex
+                           items-center
+                           gap-2
+                           px-4
+                           py-2
+                           border-2
+                           border-teal-600
+                           text-teal-600
+                           rounded-xl
+                           hover:bg-teal-50
+                           transition
+                           font-semibold"
+                >
+
+                    <i class="fas fa-globe"></i>
+
+
+                    <span class="hidden sm:inline">
+
+                        Translate
+
+                    </span>
+
+
+                    <i class="fas fa-chevron-down text-xs"></i>
+
+                </button>
+
+
+
+                <!-- TRANSLATOR MENU -->
+
+                <div
+                    id="translatorMenu"
+                    class="translator-menu
+                           absolute
+                           right-0
+                           mt-2
+                           w-56
+                           bg-white
+                           rounded-2xl
+                           shadow-2xl
+                           border
+                           border-slate-100
+                           overflow-hidden
+                           z-50"
+                >
+
+
+                    <div
+                        class="px-5
+                               py-4
+                               bg-teal-50
+                               border-b"
+                    >
+
+                        <p
+                            class="font-bold
+                                   text-teal-700"
+                        >
+
+                            🌐 Translate Website
+
+                        </p>
+
+
+                        <p
+                            class="text-xs
+                                   text-slate-500
+                                   mt-1"
+                        >
+
+                            Choose your language
+
+                        </p>
+
+                    </div>
+
+
+
+                    <!-- ENGLISH -->
+
+                    <button
+                        type="button"
+                        class="translate-option"
+                    >
+
+                        🇬🇧
+
+                        <span>
+                            English
+                        </span>
+
+                    </button>
+
+
+
+                    <!-- MALAYALAM -->
+
+                    <button
+                        type="button"
+                        class="translate-option"
+                    >
+
+                        🇮🇳
+
+                        <span>
+                            മലയാളം
+                        </span>
+
+                    </button>
+
+
+
+                    <!-- TAMIL -->
+
+                    <button
+                        type="button"
+                        class="translate-option"
+                    >
+
+                        🇮🇳
+
+                        <span>
+                            தமிழ்
+                        </span>
+
+                    </button>
+
+
+
+                    <!-- KANNADA -->
+
+                    <button
+                        type="button"
+                        class="translate-option"
+                    >
+
+                        🇮🇳
+
+                        <span>
+                            ಕನ್ನಡ
+                        </span>
+
+                    </button>
+
+
+
+                    <!-- HINDI -->
+
+                    <button
+                        type="button"
+                        class="translate-option"
+                    >
+
+                        🇮🇳
+
+                        <span>
+                            हिन्दी
+                        </span>
+
+                    </button>
+
+
+
+                    <!-- SPANISH -->
+
+                    <button
+                        type="button"
+                        class="translate-option"
+                    >
+
+                        🇪🇸
+
+                        <span>
+                            Español
+                        </span>
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+
+            <!-- LOGIN -->
+
+            <a
+                href="{% url 'login' %}"
+                class="hidden sm:block
+                       px-5
+                       py-2
+                       bg-teal-600
+                       text-white
+                       rounded-lg
+                       hover:bg-teal-700
+                       transition"
+            >
+
+                Login
+
+            </a>
+
+
+
+            <!-- REGISTER -->
+
+            <a
+                href="{% url 'register' %}"
+                class="hidden sm:block
+                       px-5
+                       py-2
+                       border
+                       border-teal-600
+                       text-teal-600
+                       rounded-lg
+                       hover:bg-teal-50
+                       transition"
+            >
+
+                Register
+
+            </a>
+
+        </div>
+
+    </div>
+
+</nav>
+
+
+
+<!-- GOOGLE TRANSLATE -->
+
+<div
+    id="google_translate_element"
+    style="display:none;"
+>
+</div>
+
+
+
+<!-- =====================================================
+     LOGIN SECTION
+===================================================== -->
+
+<main
+    class="min-h-screen
+           py-12
+           px-6"
+>
+
+    <div
+        class="max-w-6xl
+               mx-auto
+               bg-white
+               rounded-3xl
+               shadow-2xl
+               overflow-hidden
+               grid
+               lg:grid-cols-2"
+    >
+
+
+        <!-- =================================================
+             LEFT SIDE
+        ================================================== -->
+
+        <div
+            class="bg-gradient-to-br
+                   from-teal-600
+                   via-emerald-600
+                   to-cyan-600
+                   text-white
+                   p-10
+                   md:p-12
+                   flex
+                   flex-col
+                   justify-center"
+        >
+
+
+            <span
+                class="bg-white/20
+                       w-fit
+                       px-4
+                       py-2
+                       rounded-full
+                       text-sm
+                       font-semibold"
+            >
+
+                ORATIO • THE LEARNING PARTNER
+
+            </span>
+
+
+
+            <h1
+                class="text-4xl
+                       md:text-5xl
+                       font-extrabold
+                       mt-6"
+            >
+
+                Welcome Back!
+
+            </h1>
+
+
+
+            <p
+                class="mt-6
+                       text-lg
+                       md:text-xl
+                       leading-8
+                       text-teal-50"
+            >
+
+                Continue your AI language learning journey
+                with English, Malayalam and Spanish.
+
+            </p>
+
+
+
+            <!-- ORA AI IMAGE -->
+
+            <div class="mt-10">
+
+                <img
+                    src="/static/images/oratio-hero.svg"
+                    alt="ORA AI"
+                    class="w-full
+                           max-w-md
+                           mx-auto
+                           rounded-3xl
+                           shadow-2xl"
+                >
+
+            </div>
+
+
+
+            <!-- FEATURES -->
+
+            <div class="mt-8 space-y-4">
+
+
+                <div class="flex items-center gap-3">
+
+                    <i class="fas fa-robot"></i>
+
+                    <span>
+
+                        Personal AI Learning Partner
+
+                    </span>
+
+                </div>
+
+
+                <div class="flex items-center gap-3">
+
+                    <i class="fas fa-microphone"></i>
+
+                    <span>
+
+                        AI Voice Practice
+
+                    </span>
+
+                </div>
+
+
+                <div class="flex items-center gap-3">
+
+                    <i class="fas fa-chart-line"></i>
+
+                    <span>
+
+                        Personalized Progress Tracking
+
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+
+        <!-- =================================================
+             RIGHT SIDE
+        ================================================== -->
+
+        <div class="p-8 md:p-12">
+
+            <div class="max-w-lg mx-auto">
+
+
+                <h2
+                    class="text-3xl
+                           md:text-4xl
+                           font-bold
+                           text-slate-800"
+                >
+
+                    Login
+
+                </h2>
+
+
+                <p
+                    class="text-slate-500
+                           mt-3"
+                >
+
+                    Sign in to continue your
+                    learning journey.
+
+                </p>
+
+
+
+                <!-- LOGIN FORM -->
+
+                <form
+                    action="{% url 'login' %}"
+                    method="POST"
+                    class="mt-10 space-y-6"
+                >
+                    {% csrf_token %}
+
+
+                    <!-- EMAIL -->
+
+                    <div>
+
+                        <label
+                            for="email"
+                            class="block
+                                   mb-2
+                                   font-semibold"
+                        >
+
+                            Email Address
+
+                        </label>
+
+
+                        <div class="relative">
+
+                            <i
+                                class="fas fa-envelope
+                                       absolute
+                                       left-4
+                                       top-1/2
+                                       -translate-y-1/2
+                                       text-slate-400"
+                            ></i>
+
+
+                            <input
+                                id="email"
+                                type="email"
+                                name="email"
+                                required
+                                autocomplete="email"
+                                placeholder="Enter your email"
+                                class="w-full
+                                       border
+                                       border-slate-300
+                                       rounded-xl
+                                       pl-11
+                                       pr-5
+                                       py-4
+                                       focus:outline-none
+                                       focus:ring-2
+                                       focus:ring-teal-500
+                                       focus:border-teal-500"
+                            >
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- PASSWORD -->
+
+                    <div>
+
+                        <div
+                            class="flex
+                                   justify-between"
+                        >
+
+                            <label
+                                for="password"
+                                class="block
+                                       mb-2
+                                       font-semibold"
+                            >
+
+                                Password
+
+                            </label>
+
+
+                            <a
+                                href="#"
+                                class="text-sm
+                                       text-teal-600
+                                       hover:underline"
+                            >
+
+                                Forgot Password?
+
+                            </a>
+
+                        </div>
+
+
+                        <div class="relative">
+
+                            <i
+                                class="fas fa-lock
+                                       absolute
+                                       left-4
+                                       top-1/2
+                                       -translate-y-1/2
+                                       text-slate-400"
+                            ></i>
+
+
+                            <input
+                                id="password"
+                                type="password"
+                                name="password"
+                                required
+                                autocomplete="current-password"
+                                placeholder="Enter your password"
+                                class="w-full
+                                       border
+                                       border-slate-300
+                                       rounded-xl
+                                       pl-11
+                                       pr-12
+                                       py-4
+                                       focus:outline-none
+                                       focus:ring-2
+                                       focus:ring-teal-500
+                                       focus:border-teal-500"
+                            >
+
+
+                            <button
+                                type="button"
+                                class="absolute
+                                       right-4
+                                       top-1/2
+                                       -translate-y-1/2
+                                       text-slate-400
+                                       hover:text-teal-600"
+                            >
+
+                                <i
+                                    id="eyeIcon"
+                                    class="fas fa-eye"
+                                ></i>
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+
+
+                    <!-- REMEMBER ME -->
+
+                    <div class="flex items-center">
+
+                        <label
+                            class="flex
+                                   items-center
+                                   gap-2
+                                   text-sm
+                                   text-slate-600"
+                        >
+
+                            <input
+                                type="checkbox"
+                                name="remember"
+                                class="w-4
+                                       h-4
+                                       accent-teal-600"
+                            >
+
+                            Remember Me
+
+                        </label>
+
+                    </div>
+
+
+
+                    <!-- LOGIN BUTTON -->
+
+                    <button
+                        type="submit"
+                        class="w-full
+                               bg-teal-600
+                               hover:bg-teal-700
+                               text-white
+                               py-4
+                               rounded-xl
+                               font-bold
+                               transition
+                               shadow-lg
+                               hover:shadow-xl"
+                    >
+
+                        <i class="fas fa-sign-in-alt mr-2"></i>
+
+                        Login
+
+                    </button>
+
+                </form>
+
+
+
+                <!-- REGISTER -->
+
+                <p
+                    class="text-center
+                           mt-8
+                           text-slate-600"
+                >
+
+                    Don't have an account?
+
+                    <a
+                        href="{% url 'register' %}"
+                        class="text-teal-600
+                               font-bold
+                               hover:text-teal-700"
+                    >
+
+                        Register
+
+                    </a>
+
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+
+
+<!-- =====================================================
+     FOOTER
+===================================================== -->
+
+<footer
+    class="bg-slate-900
+           text-white
+           py-10"
+>
+
+    <div
+        class="max-w-7xl
+               mx-auto
+               px-6
+               text-center"
+    >
+
+        <h2 class="text-2xl font-bold">
+
+            ORATIO
+
+        </h2>
+
+
+        <p class="mt-3 text-slate-400">
+
+            AI Powered Language Learning Platform
+
+        </p>
+
+
+        <div
+            class="flex
+                   justify-center
+                   gap-6
+                   mt-5
+                   text-slate-400"
+        >
+
+            <a href="#"
+               class="hover:text-white">
+
+                <i class="fab fa-instagram"></i>
+
+            </a>
+
+
+            <a href="#"
+               class="hover:text-white">
+
+                <i class="fab fa-github"></i>
+
+            </a>
+
+
+            <a href="#"
+               class="hover:text-white">
+
+                <i class="fab fa-linkedin"></i>
+
+            </a>
+
+        </div>
+
+
+        <p
+            class="mt-6
+                   text-slate-500
+                   text-sm"
+        >
+
+            © 2026 Oratio. All Rights Reserved.
+
+        </p>
+
+    </div>
+
+</footer>
+
+
+
+<!-- =====================================================
+     JAVASCRIPT
+===================================================== -->
+
+
+
+
+
+
+
+
+</body>
+
+</html>

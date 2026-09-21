@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ language }} Voice Quiz - ORATIO</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<div class="max-w-5xl mx-auto px-6 py-10">
+    <div class="bg-gradient-to-r from-violet-600 to-indigo-600 text-white rounded-3xl p-8 md:p-10 shadow-xl">
+        <p class="text-violet-200 font-semibold">ORATIO • VOICE QUIZ</p>
+        <h1 class="text-4xl md:text-5xl font-extrabold mt-3">{{ language }} Voice Quiz</h1>
+        <p class="mt-4 text-violet-100">Speak your answer. ORATIO will convert your speech to text, evaluate it, give a percentage, and show mistakes.</p>
+    </div>
+
+    <div class="mt-6 bg-white rounded-3xl shadow-sm border border-violet-100 p-4 flex items-center gap-5">
+<img src="/static/images/voice.svg" alt="Voice quiz illustration" class="w-36 h-24 object-cover rounded-2xl">
+<div><p class="font-bold">Speak naturally</p><p class="text-sm text-slate-500 mt-1">Record each answer or upload an audio file if your microphone is unavailable.</p></div>
+</div>
+
+<div class="bg-white rounded-3xl shadow p-6 mt-8 border border-slate-100">
+        <h2 class="text-xl font-bold">🎤 How it works</h2>
+        <p class="text-slate-600 mt-2">Press <b>Record</b>, speak clearly, then press <b>Stop</b>. You can listen to your recording before submitting.</p>
+        <p class="text-sm text-slate-400 mt-2">Microphone permission is required the first time.</p>
+    </div>
+
+    <form id="voiceQuizForm" method="POST" enctype="multipart/form-data" class="mt-8 space-y-6">
+        {% csrf_token %}
+        {% for question in questions %}
+        <div class="bg-white rounded-3xl shadow p-7 border border-slate-100">
+            <div class="text-sm text-violet-600 font-bold">Question {{ forloop.counter }} of {{ questions|length }}</div>
+            <h2 class="text-xl md:text-2xl font-bold mt-3 leading-8">{{ question.question }}</h2>
+            <button type="button" class="listen-question mt-4 bg-slate-900 text-white px-4 py-2 rounded-xl font-semibold" data-text="{{ question.question|escapejs }}">🔊 Listen</button>
+
+            <div class="mt-6 rounded-2xl bg-violet-50 p-5">
+                <div class="flex flex-wrap gap-3">
+                    <button type="button" data-record="{{ question.id }}" class="record-btn bg-violet-600 hover:bg-violet-700 text-white px-5 py-3 rounded-xl font-bold">🎙️ Record</button>
+                    <button type="button" data-stop="{{ question.id }}" disabled class="stop-btn bg-slate-300 text-white px-5 py-3 rounded-xl font-bold">⏹ Stop</button>
+                </div>
+                <p id="status_{{ question.id }}" class="text-sm text-slate-500 mt-3">Ready to record.</p>
+                <audio id="player_{{ question.id }}" class="w-full mt-4 hidden" controls></audio>
+                <input id="audio_{{ question.id }}" type="file" name="audio_{{ question.id }}" accept="audio/*" class="hidden">
+                <details class="mt-4">
+                    <summary class="cursor-pointer text-sm font-semibold text-violet-700">Use an existing audio file instead</summary>
+                    <input type="file" data-fallback="{{ question.id }}" accept="audio/*" class="mt-3 w-full border rounded-xl p-3 bg-white">
+                </details>
+            </div>
+        </div>
+        {% endfor %}
+
+        <div class="flex flex-wrap gap-4">
+            <a href="{% url 'dashboard' %}" class="flex-1 bg-white border border-slate-200 text-slate-700 text-center py-4 rounded-2xl font-bold">Back to Dashboard</a>
+            <button id="submitBtn" type="submit" class="flex-1 bg-violet-600 hover:bg-violet-700 text-white py-4 rounded-2xl font-bold shadow-lg">Submit Voice Quiz</button>
+        </div>
+    </form>
+</div>
+
+<script>
+(function () {
+    const recorders = {};
+
+    document.querySelectorAll('[data-record]').forEach(function (button) {
+        const id = button.dataset.record;
+        const stopButton = document.querySelector('[data-stop="' + id + '"]');
+        const status = document.getElementById('status_' + id);
+        const player = document.getElementById('player_' + id);
+        const input = document.getElementById('audio_' + id);
+
+        button.addEventListener('click', async function () {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+                status.textContent = 'Your browser does not support microphone recording. Use the existing audio file option below.';
+                return;
+            }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({audio: true});
+                let mime = '';
+                if (MediaRecorder.isTypeSupported('audio/webm;codecs=opus')) mime = 'audio/webm;codecs=opus';
+                else if (MediaRecorder.isTypeSupported('audio/webm')) mime = 'audio/webm';
+                const recorder = new MediaRecorder(stream, mime ? {mimeType: mime} : undefined);
+                const chunks = [];
+                recorders[id] = {recorder: recorder, stream: stream, chunks: chunks};
+
+                recorder.ondataavailable = function (event) {
+                    if (event.data && event.data.size > 0) chunks.push(event.data);
+                };
+                recorder.onstop = function () {
+                    const blob = new Blob(chunks, {type: recorder.mimeType || 'audio/webm'});
+                    const file = new File([blob], 'voice_answer_' + id + '.webm', {type: blob.type});
+                    const transfer = new DataTransfer();
+                    transfer.items.add(file);
+                    input.files = transfer.files;
+                    player.src = URL.createObjectURL(blob);
+                    player.classList.remove('hidden');
+                    status.textContent = 'Recording saved. You can listen to it or record again.';
+                    stream.getTracks().forEach(function (track) { track.stop(); });
+                    button.disabled = false;
+                    stopButton.disabled = true;
+                    stopButton.classList.remove('bg-red-500');
+                    stopButton.classList.add('bg-slate-300');
+                    delete recorders[id];
+                };
+                recorder.start();
+                button.disabled = true;
+                stopButton.disabled = false;
+                stopButton.classList.remove('bg-slate-300');
+                stopButton.classList.add('bg-red-500');
+                status.textContent = '🔴 Recording... Speak now.';
+            } catch (error) {
+                status.textContent = 'Microphone access was blocked. Allow microphone permission and try again.';
+            }
+        });
+
+        stopButton.addEventListener('click', function () {
+            const item = recorders[id];
+            if (item && item.recorder.state !== 'inactive') item.recorder.stop();
+        });
+
+        const fallback = document.querySelector('[data-fallback="' + id + '"]');
+        fallback.addEventListener('change', function () {
+            if (fallback.files.length) {
+                const transfer = new DataTransfer();
+                transfer.items.add(fallback.files[0]);
+                input.files = transfer.files;
+                status.textContent = 'Audio file selected.';
+            }
+        });
+    });
+
+    document.getElementById('voiceQuizForm').addEventListener('submit', function (event) {
+        for (const id in recorders) {
+            if (recorders[id].recorder.state !== 'inactive') {
+                event.preventDefault();
+                alert('Please press Stop on the current recording before submitting.');
+                return;
+            }
+        }
+        document.getElementById('submitBtn').disabled = true;
+        document.getElementById('submitBtn').textContent = 'Processing voice answers...';
+    });
+})();
+</script>
+<script src="{% static 'oratio.js' %}"></script>
+<script>
+(function(){
+  document.querySelectorAll('.listen-question').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var text=btn.dataset.text;
+      var lang='{{ language }}';
+      var code=lang==='Malayalam'?'ml':(lang==='Spanish'?'es':'en');
+      var audio=new Audio('{% url 'tts' %}?text='+encodeURIComponent(text)+'&language='+encodeURIComponent(lang));
+      var fallback=function(){ window.oratioSpeak(text, code, function(){ alert('No speech engine is available for '+lang+'. Install the language voice in your browser/Windows settings.'); }); };
+      audio.onerror=fallback;
+      audio.play().catch(fallback);
+    });
+  });
+})();
+</script>
+</body>
+</html>

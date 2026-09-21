@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="{{ language_code }}">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Voice Practice - ORATIO</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<div class="max-w-4xl mx-auto px-6 py-10">
+<a href="{% url 'dashboard' %}" class="text-teal-600 font-bold">← Dashboard</a>
+<div class="bg-gradient-to-r from-cyan-600 to-teal-600 text-white rounded-3xl p-10 shadow-xl text-center mt-5">
+<img src="/static/images/voice.svg" alt="Voice practice illustration" class="w-full max-w-md h-44 object-cover rounded-3xl mx-auto"><h1 class="text-4xl font-extrabold mt-5">Voice Practice</h1>
+<p class="mt-4 text-cyan-100">Practise speaking {{ language }} with ORATIO.</p>
+</div>
+
+<div class="bg-white rounded-3xl shadow p-8 mt-8">
+<h2 class="text-2xl font-bold">Speaking Practice</h2>
+<p class="text-slate-600 mt-4">Listen to the sentence, then record yourself saying it.</p>
+<div class="bg-slate-50 rounded-2xl p-6 mt-5 text-xl font-semibold">{{ target_sentence }}</div>
+<button type="button" id="listenBtn" class="mt-4 bg-slate-900 text-white px-5 py-3 rounded-xl font-bold">🔊 Listen</button>
+<audio id="ttsPlayer" class="hidden"></audio>
+
+<form id="practiceForm" action="{% url 'voice_practice' %}" method="POST" enctype="multipart/form-data" class="mt-8">
+{% csrf_token %}
+<div class="border-2 border-dashed border-cyan-300 rounded-2xl p-8 text-center bg-cyan-50/30">
+<div class="text-5xl">🎙️</div>
+<p class="font-bold mt-3">Record your voice</p>
+<p id="status" class="text-sm text-slate-500 mt-2">Press Record and speak clearly.</p>
+<div class="flex flex-wrap justify-center gap-3 mt-5">
+<button type="button" id="recordBtn" class="bg-cyan-600 hover:bg-cyan-700 text-white px-6 py-3 rounded-xl font-bold">🎙️ Record</button>
+<button type="button" id="stopBtn" disabled class="bg-slate-300 text-white px-6 py-3 rounded-xl font-bold">⏹ Stop</button>
+</div>
+<audio id="preview" class="w-full mt-5 hidden" controls></audio>
+<input id="audioInput" type="file" name="audio" accept="audio/*" class="hidden">
+<div class="mt-6 pt-5 border-t">
+<p class="font-semibold">Or choose an existing recording</p>
+<input id="fileFallback" type="file" accept="audio/*" class="mt-3 w-full border rounded-xl p-3 bg-white">
+</div>
+</div>
+<button id="submitBtn" type="submit" class="w-full mt-6 bg-cyan-600 hover:bg-cyan-700 text-white py-4 rounded-xl font-bold">Submit Voice Practice</button>
+</form>
+</div>
+
+{% if feedback %}
+<div class="bg-white rounded-3xl shadow p-8 mt-8">
+{% if transcript %}<h2 class="text-2xl font-bold">Your Transcript</h2><p class="mt-4 bg-slate-50 rounded-2xl p-5 leading-8">{{ transcript }}</p>{% endif %}
+<div class="grid md:grid-cols-3 gap-4 mt-6">
+<div class="bg-violet-50 rounded-2xl p-5 text-center"><p class="text-slate-500">Score</p><p class="text-4xl font-extrabold text-violet-700 mt-2">{{ feedback.score }}%</p></div>
+<div class="md:col-span-2 bg-amber-50 rounded-2xl p-5"><p class="font-bold text-amber-800">Feedback</p><p class="mt-2">{{ feedback.mistake }}</p>{% if feedback.corrected %}<p class="mt-4"><b>Better answer:</b> {{ feedback.corrected }}</p>{% endif %}</div>
+</div>
+</div>
+{% endif %}
+</div>
+<script src="{% static 'oratio.js' %}"></script>
+<script>
+(function(){
+ let recorder=null,stream=null,chunks=[];
+ const record=document.getElementById('recordBtn'), stop=document.getElementById('stopBtn'), input=document.getElementById('audioInput'), preview=document.getElementById('preview'), status=document.getElementById('status');
+ record.addEventListener('click',async()=>{
+   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){status.textContent='Recording is not supported here. Use the file picker below.';return;}
+   try{
+     stream=await navigator.mediaDevices.getUserMedia({audio:true}); chunks=[];
+     const mime=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':'audio/webm';
+     recorder=new MediaRecorder(stream,{mimeType:mime});
+     recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+     recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType});const file=new File([blob],'voice_practice.webm',{type:blob.type});const dt=new DataTransfer();dt.items.add(file);input.files=dt.files;preview.src=URL.createObjectURL(blob);preview.classList.remove('hidden');status.textContent='Recording saved. Listen to it or submit.';stream.getTracks().forEach(t=>t.stop());record.disabled=false;stop.disabled=true;};
+     recorder.start();record.disabled=true;stop.disabled=false;status.textContent='🔴 Recording... speak now.';
+   }catch(e){status.textContent='Microphone permission was blocked. Allow microphone access and try again.';}
+ });
+ stop.addEventListener('click',()=>{if(recorder&&recorder.state!=='inactive')recorder.stop()});
+ document.getElementById('fileFallback').addEventListener('change',e=>{if(e.target.files.length){const dt=new DataTransfer();dt.items.add(e.target.files[0]);input.files=dt.files;status.textContent='Audio file selected.'}});
+ document.getElementById('practiceForm').addEventListener('submit',e=>{if(!input.files.length){e.preventDefault();alert('Please record your voice or choose an audio file first.');}});
+ document.getElementById('listenBtn').addEventListener('click',()=>{
+   const text="{{ target_sentence|escapejs }}"; const lang='{{ language_code }}'; const player=document.getElementById('ttsPlayer');
+   player.src='{% url 'tts' %}?text='+encodeURIComponent(text)+'&language='+encodeURIComponent('{{ language }}');
+   player.onerror=()=>window.oratioSpeak(text, lang, ()=>alert('No speech engine is available for this language. Install a Malayalam voice in Windows/browser language settings.'));
+   player.play().catch(()=>window.oratioSpeak(text, lang, ()=>alert('No speech engine is available for this language. Install a Malayalam voice in Windows/browser language settings.')));
+ });
+})();
+</script>
+</body></html>
